@@ -92,6 +92,21 @@ jobs:
           sed -i -E 's/void destroy\(\)[[:space:]]*=[[:space:]]*16777114;/void destroy();/' "$AIDL_FILE"
           sed -i -E 's/inout float\[\][[:space:]]+out\)/inout float[] result)/' "$AIDL_FILE"
 
+      # EditorCanvasView adalah View (bukan Context), jadi dp() perlu lewat context
+      - name: Fix dp() in EditorCanvasView
+        shell: bash
+        run: |
+          F="$(find "$PROJECT_DIR/app/src/main/java" -name EditorCanvasView.kt -print -quit)"
+
+          if [ -z "$F" ]; then
+            echo "::error::EditorCanvasView.kt not found"
+            exit 1
+          fi
+
+          if ! grep -q 'private fun dp(v: Int)' "$F"; then
+            sed -i 's/^) : View(context) {$/&\n    private fun dp(v: Int): Int = context.dp(v)/' "$F"
+          fi
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
