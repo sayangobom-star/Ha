@@ -1,4 +1,3 @@
-
 name: Build AxzenMousePro
 
 on:
@@ -71,6 +70,9 @@ jobs:
             echo "Current AIDL file:"
             cat "$AIDL_FILE"
           fi
+
+          # "out" adalah kata kunci AIDL, tidak boleh jadi nama parameter
+          sed -i -E 's/inout float\[\][[:space:]]+out\)/inout float[] result)/' "$AIDL_FILE"
 
       # 5. Setup JDK
       - name: Setup JDK 17
