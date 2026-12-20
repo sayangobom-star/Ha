@@ -52,7 +52,6 @@ jobs:
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
-      # Project ini tidak punya gradlew, jadi ZIP di-extract lalu dibuild dengan Gradle 8.2
       - name: Locate project
         shell: bash
         run: |
@@ -61,8 +60,11 @@ jobs:
           EXTRACT_DIR="$RUNNER_TEMP/project-unzipped"
           mkdir -p "$EXTRACT_DIR"
 
-          if [ -f AxzenMousePro_v6.zip ]; then
-            unzip -oq AxzenMousePro_v6.zip -d "$EXTRACT_DIR"
+          if [ -f HexonToolsPro-v1_3_4.zip ]; then
+            unzip -oq HexonToolsPro-v1_3_4.zip -d "$EXTRACT_DIR"
+          else
+            echo "::error::HexonToolsPro-v1_3_4.zip not found"
+            exit 1
           fi
 
           SETTINGS="$(find "$GITHUB_WORKSPACE" "$EXTRACT_DIR" -type f \
@@ -78,7 +80,6 @@ jobs:
           echo "Project found: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      # "out" adalah kata kunci AIDL, tidak boleh jadi nama parameter
       - name: Fix AIDL
         shell: bash
         run: |
@@ -92,7 +93,6 @@ jobs:
           sed -i -E 's/void destroy\(\)[[:space:]]*=[[:space:]]*16777114;/void destroy();/' "$AIDL_FILE"
           sed -i -E 's/inout float\[\][[:space:]]+out\)/inout float[] result)/' "$AIDL_FILE"
 
-      # EditorCanvasView adalah View (bukan Context), jadi dp() perlu lewat context
       - name: Fix dp() in EditorCanvasView
         shell: bash
         run: |
@@ -133,7 +133,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AxzenMousePro-debug-APK
+          name: HexonToolsPro-v1_3_4-debug-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
